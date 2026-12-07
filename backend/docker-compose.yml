@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: spendwise-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-spendwise}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-spendwise_dev_password}
+      POSTGRES_DB: ${DATABASE_NAME:-spendwise}
+    ports:
+      - "${DATABASE_PORT:-5432}:5432"
+    volumes:
+      - spendwise_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-spendwise} -d ${DATABASE_NAME:-spendwise}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  spendwise_pgdata:
