@@ -38,7 +38,7 @@ class DashboardScreen extends ConsumerWidget {
         ),
         data: (summary) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -228,11 +228,9 @@ class _BalanceOverviewCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              MoneyUtils.formatMinorUnits(
-                summary.overallBalanceMinor,
-                currencyCode: summary.currencyCode,
-              ),
+            _AnimatedMoneyText(
+              amountMinor: summary.overallBalanceMinor,
+              currencyCode: summary.currencyCode,
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -244,10 +242,8 @@ class _BalanceOverviewCard extends StatelessWidget {
                 Expanded(
                   child: _MetricPill(
                     label: 'Income ($periodLabel)',
-                    value: MoneyUtils.formatMinorUnits(
-                      summary.periodIncomeMinor,
-                      currencyCode: summary.currencyCode,
-                    ),
+                    amountMinor: summary.periodIncomeMinor,
+                    currencyCode: summary.currencyCode,
                     color: financeColors.income,
                     background: financeColors.incomeContainer,
                   ),
@@ -256,10 +252,8 @@ class _BalanceOverviewCard extends StatelessWidget {
                 Expanded(
                   child: _MetricPill(
                     label: 'Expenses ($periodLabel)',
-                    value: MoneyUtils.formatMinorUnits(
-                      summary.periodExpenseMinor,
-                      currencyCode: summary.currencyCode,
-                    ),
+                    amountMinor: summary.periodExpenseMinor,
+                    currencyCode: summary.currencyCode,
                     color: financeColors.expense,
                     background: financeColors.expenseContainer,
                   ),
@@ -280,12 +274,10 @@ class _BalanceOverviewCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  MoneyUtils.formatMinorUnits(
-                    summary.periodNetMinor,
-                    currencyCode: summary.currencyCode,
-                    includeSign: true,
-                  ),
+                _AnimatedMoneyText(
+                  amountMinor: summary.periodNetMinor,
+                  currencyCode: summary.currencyCode,
+                  includeSign: true,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: netPositive
@@ -306,13 +298,15 @@ class _BalanceOverviewCard extends StatelessWidget {
 class _MetricPill extends StatelessWidget {
   const _MetricPill({
     required this.label,
-    required this.value,
+    required this.amountMinor,
+    required this.currencyCode,
     required this.color,
     required this.background,
   });
 
   final String label;
-  final String value;
+  final int amountMinor;
+  final String currencyCode;
   final Color color;
   final Color background;
 
@@ -337,8 +331,9 @@ class _MetricPill extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
+          _AnimatedMoneyText(
+            amountMinor: amountMinor,
+            currencyCode: currencyCode,
             style: theme.textTheme.titleMedium?.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
@@ -347,6 +342,39 @@ class _MetricPill extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AnimatedMoneyText extends StatelessWidget {
+  const _AnimatedMoneyText({
+    required this.amountMinor,
+    required this.currencyCode,
+    this.includeSign = false,
+    this.style,
+  });
+
+  final int amountMinor;
+  final String currencyCode;
+  final bool includeSign;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: 0, end: amountMinor),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return Text(
+          MoneyUtils.formatMinorUnits(
+            value,
+            currencyCode: currencyCode,
+            includeSign: includeSign,
+          ),
+          style: style,
+        );
+      },
     );
   }
 }

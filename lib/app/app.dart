@@ -80,7 +80,17 @@ class _SpendWiseAppState extends ConsumerState<SpendWiseApp>
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      scrollBehavior: const _SpendWiseScrollBehavior(),
       routerConfig: router,
     );
+  }
+}
+
+class _SpendWiseScrollBehavior extends MaterialScrollBehavior {
+  const _SpendWiseScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
   }
 }

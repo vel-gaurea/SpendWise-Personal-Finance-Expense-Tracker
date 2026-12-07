@@ -1,3 +1,4 @@
+import 'package:animated_icon/animated_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -111,6 +112,7 @@ class AnalyticsScreen extends ConsumerWidget {
                 if (report.isEmpty) {
                   return EmptyStateView(
                     icon: Icons.insights_outlined,
+                    animatedIcon: AnimateIcons.activity,
                     title: 'No data for ${filter.preset.label}',
                     message:
                         'Add income or expense transactions in this range to '
@@ -119,7 +121,7 @@ class AnalyticsScreen extends ConsumerWidget {
                 }
 
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
                   children: [
                     _AnalyticsSummaryRow(report: report),
                     const SizedBox(height: 16),
@@ -298,6 +300,8 @@ class _IncomeExpenseTrendCard extends StatelessWidget {
                 child: SizedBox(
                   height: 200,
                   child: BarChart(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
                     BarChartData(
                       maxY: maxMajor * 1.15,
                       gridData: const FlGridData(
@@ -404,6 +408,8 @@ class _CategoryBreakdownCard extends StatelessWidget {
                 child: SizedBox(
                   height: 180,
                   child: PieChart(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
                     PieChartData(
                       centerSpaceRadius: 42,
                       sectionsSpace: 2,

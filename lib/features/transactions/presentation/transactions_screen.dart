@@ -1,3 +1,4 @@
+import 'package:animated_icon/animated_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -275,6 +276,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   final filtered = _hasActiveFilters(filter);
                   return EmptyStateView(
                     icon: Icons.receipt_long_outlined,
+                    animatedIcon: AnimateIcons.dollar,
                     title: filtered
                         ? 'No matching transactions'
                         : 'No transactions yet',
@@ -303,7 +305,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: const EdgeInsets.only(bottom: 104),
                   itemCount: transactions.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) {

@@ -2,7 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 /// Core brand and semantic color tokens for SpendWise.
 abstract final class AppColors {
-  static const Color seed = Color(0xFF0F766E);
+  static const Color seed = Color(0xFF0284C7);
+
+  // Deep Slate & Ocean Blue dark palette
+  static const Color darkBackground = Color(0xFF0F172A);
+  static const Color darkSurfaceLow = Color(0xFF162033);
+  static const Color darkSurfaceCard = Color(0xFF1E293B);
+  static const Color darkSurfaceHigh = Color(0xFF273549);
+  static const Color darkSurfaceHighest = Color(0xFF334155);
+  static const Color darkOutlineVariant = Color(0xFF334155);
+  static const Color darkPrimary = Color(0xFF38BDF8);
+  static const Color darkOnPrimary = Color(0xFF082F49);
+  static const Color darkPrimaryContainer = Color(0xFF0C4A6E);
+  static const Color darkOnPrimaryContainer = Color(0xFFBAE6FD);
+
+  // Crisp Cool Slate light palette
+  static const Color lightBackground = Color(0xFFF5F7FB);
+  static const Color lightSurfaceCard = Color(0xFFFFFFFF);
+  static const Color lightSurfaceHigh = Color(0xFFEEF2F8);
+  static const Color lightOutlineVariant = Color(0xFFDCE3EE);
 
   // Light semantic finance colors
   static const Color incomeLight = Color(0xFF15803D);
@@ -13,12 +31,12 @@ abstract final class AppColors {
   static const Color warningContainerLight = Color(0xFFFEF3C7);
 
   // Dark semantic finance colors
-  static const Color incomeDark = Color(0xFF4ADE80);
-  static const Color incomeContainerDark = Color(0xFF14532D);
-  static const Color expenseDark = Color(0xFFF87171);
-  static const Color expenseContainerDark = Color(0xFF7F1D1D);
+  static const Color incomeDark = Color(0xFF34D399);
+  static const Color incomeContainerDark = Color(0xFF064E3B);
+  static const Color expenseDark = Color(0xFFFB7185);
+  static const Color expenseContainerDark = Color(0xFF4C0519);
   static const Color warningDark = Color(0xFFFBBF24);
-  static const Color warningContainerDark = Color(0xFF78350F);
+  static const Color warningContainerDark = Color(0xFF451A03);
 }
 
 /// Theme extension exposing semantic financial status colors.

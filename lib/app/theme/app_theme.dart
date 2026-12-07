@@ -34,14 +34,36 @@ abstract final class AppTheme {
     required Brightness brightness,
     required SpendWiseColors financeColors,
   }) {
-    final colorScheme = ColorScheme.fromSeed(
+    final isDark = brightness == Brightness.dark;
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: AppColors.seed,
       brightness: brightness,
     );
 
+    final colorScheme = isDark
+        ? baseScheme.copyWith(
+            primary: AppColors.darkPrimary,
+            onPrimary: AppColors.darkOnPrimary,
+            primaryContainer: AppColors.darkPrimaryContainer,
+            onPrimaryContainer: AppColors.darkOnPrimaryContainer,
+            surface: AppColors.darkBackground,
+            surfaceContainerLow: AppColors.darkSurfaceLow,
+            surfaceContainer: AppColors.darkSurfaceCard,
+            surfaceContainerHigh: AppColors.darkSurfaceHigh,
+            surfaceContainerHighest: AppColors.darkSurfaceHighest,
+            outlineVariant: AppColors.darkOutlineVariant,
+          )
+        : baseScheme.copyWith(
+            surface: AppColors.lightBackground,
+            surfaceContainer: AppColors.lightSurfaceCard,
+            surfaceContainerHigh: AppColors.lightSurfaceHigh,
+            outlineVariant: AppColors.lightOutlineVariant,
+          );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      scaffoldBackgroundColor: colorScheme.surface,
       extensions: [financeColors],
       appBarTheme: AppBarTheme(
         centerTitle: false,
@@ -52,6 +74,7 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
+        color: colorScheme.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colorScheme.outlineVariant),
@@ -60,8 +83,17 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
+        fillColor: isDark
+            ? AppColors.darkSurfaceLow
+            : AppColors.lightSurfaceCard,
       ),
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: isDark
+            ? AppColors.darkSurfaceCard
+            : AppColors.lightSurfaceCard,
+        indicatorColor: colorScheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );

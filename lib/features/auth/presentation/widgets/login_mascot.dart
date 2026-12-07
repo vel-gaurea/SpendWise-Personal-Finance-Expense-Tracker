@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart' as rive;
 
+import '../../../../core/widgets/spendwise_logo.dart';
+
 /// Visual mood state for [LoginMascot].
 enum MascotMood { neutral, happy, sad }
 
@@ -124,13 +126,7 @@ class _LoginMascotState extends State<LoginMascot> {
       height: widget.height,
       width: double.infinity,
       child: failed
-          ? Center(
-              child: Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 56,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            )
+          ? const Center(child: SpendWiseLogo(size: 64))
           : const SizedBox.shrink(),
     );
   }

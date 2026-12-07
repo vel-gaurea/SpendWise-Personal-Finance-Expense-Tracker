@@ -1,16 +1,21 @@
+import 'package:animated_icon/animated_icon.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'spendwise_animated_icon.dart';
 
 /// Reusable centered empty or placeholder view with accessible spacing.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
     required this.icon,
+    this.animatedIcon,
     required this.title,
     required this.message,
     this.action,
   });
 
   final IconData icon;
+  final AnimateIcons? animatedIcon;
   final String title;
   final String message;
   final Widget? action;
@@ -33,7 +38,16 @@ class EmptyStateView extends StatelessWidget {
                   radius: 32,
                   backgroundColor: colorScheme.primaryContainer,
                   foregroundColor: colorScheme.onPrimaryContainer,
-                  child: Icon(icon, size: 32),
+                  child: animatedIcon != null
+                      ? SpendWiseAnimatedIcon(
+                          key: ValueKey('empty_${animatedIcon!.name}'),
+                          animateIcon: animatedIcon!,
+                          iconType: IconType.animatedOnTap,
+                          size: 34,
+                          color: colorScheme.onPrimaryContainer,
+                          onTap: () {},
+                        )
+                      : Icon(icon, size: 32),
                 ),
                 const SizedBox(height: 16),
                 Text(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/widgets/spendwise_logo.dart';
 import 'auth_providers.dart';
 import 'widgets/login_mascot.dart';
 
@@ -116,8 +117,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SpendWiseLogo(size: 28),
+                      const SizedBox(width: 8),
+                      Text(
+                        'SpendWise',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                   LoginMascot(
                     isLooking: _emailFocus.hasFocus,
                     isHandsUp: _passwordFocus.hasFocus && _obscurePassword,

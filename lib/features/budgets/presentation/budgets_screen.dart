@@ -1,3 +1,4 @@
+import 'package:animated_icon/animated_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,7 @@ class BudgetsScreen extends ConsumerWidget {
                 if (items.isEmpty) {
                   return EmptyStateView(
                     icon: Icons.account_balance_wallet_outlined,
+                    animatedIcon: AnimateIcons.calendar,
                     title:
                         'No budgets for '
                         '${AppDateUtils.formatShortMonthYear(selectedMonth)}',
@@ -70,7 +72,7 @@ class BudgetsScreen extends ConsumerWidget {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
@@ -221,11 +223,22 @@ class BudgetProgressCard extends StatelessWidget {
                     '${progress.status.label}',
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: progress.progressFraction,
-                    minHeight: 10,
-                    color: statusColor,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(
+                      begin: 0,
+                      end: progress.progressFraction,
+                    ),
+                    duration: const Duration(milliseconds: 450),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, animatedValue, _) {
+                      return LinearProgressIndicator(
+                        value: animatedValue,
+                        minHeight: 10,
+                        color: statusColor,
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
+                      );
+                    },
                   ),
                 ),
               ),

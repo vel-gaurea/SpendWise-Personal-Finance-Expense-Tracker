@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/widgets/spendwise_logo.dart';
 import 'auth_providers.dart';
 import 'widgets/login_mascot.dart';
 
@@ -117,7 +118,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final lookProgress = (activeTextLength / 26.0).clamp(0.0, 1.0);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Account')),
+      appBar: AppBar(
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SpendWiseLogo(size: 26),
+            SizedBox(width: 10),
+            Text('Create Account'),
+          ],
+        ),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),

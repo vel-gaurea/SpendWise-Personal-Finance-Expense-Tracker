@@ -1,18 +1,23 @@
+import 'package:animated_icon/animated_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/router/app_routes.dart';
-import '../../features/auth/presentation/auth_providers.dart';
-import '../../features/sync/domain/sync_state.dart';
-import '../../features/sync/presentation/sync_providers.dart';
+import 'spendwise_animated_icon.dart';
+import 'spendwise_logo.dart';
 
 /// Top-level navigation shell for SpendWise primary destinations.
-class AppShellScaffold extends ConsumerWidget {
+class AppShellScaffold extends ConsumerStatefulWidget {
   const AppShellScaffold({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  @override
+  ConsumerState<AppShellScaffold> createState() => _AppShellScaffoldState();
+}
+
+class _AppShellScaffoldState extends ConsumerState<AppShellScaffold> {
   static const List<_NavDestination> _destinations = [
     _NavDestination(
       label: 'Dashboard',
@@ -36,88 +41,139 @@ class AppShellScaffold extends ConsumerWidget {
     ),
   ];
 
+  bool _isBottomBarVisible = true;
+
   void _onSelectDestination(int index) {
-    navigationShell.goBranch(
+    if (!_isBottomBarVisible) {
+      setState(() => _isBottomBarVisible = true);
+    }
+    widget.navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta ?? 0;
+      final pixels = notification.metrics.pixels;
+      if (delta > 4 && pixels > 16 && _isBottomBarVisible) {
+        setState(() => _isBottomBarVisible = false);
+      } else if ((delta < -4 || pixels <= 8) && !_isBottomBarVisible) {
+        setState(() => _isBottomBarVisible = true);
+      }
+    }
+    return false;
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentIndex = navigationShell.currentIndex;
+  Widget build(BuildContext context) {
+    final currentIndex = widget.navigationShell.currentIndex;
     final currentTitle = _destinations[currentIndex].label;
     final isWide = MediaQuery.sizeOf(context).width >= 600;
-    final session = ref.watch(authSessionProvider);
-    final syncStatus = ref.watch(syncControllerProvider);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      extendBody: !isWide,
       appBar: AppBar(
-        title: Text(currentTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SpendWiseLogo(size: 28),
+            const SizedBox(width: 10),
+            Text(currentTitle),
+          ],
+        ),
         actions: [
-          if (session.isAuthenticated)
-            IconButton(
-              tooltip: 'Sync: ${syncStatus.phase.label}',
-              icon: syncStatus.phase == SyncPhase.syncing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(switch (syncStatus.phase) {
-                      SyncPhase.idle =>
-                        syncStatus.pendingCount > 0
-                            ? Icons.cloud_upload_outlined
-                            : Icons.cloud_done_outlined,
-                      SyncPhase.syncing => Icons.sync,
-                      SyncPhase.error => Icons.cloud_off_outlined,
-                      SyncPhase.conflict => Icons.warning_amber_outlined,
-                    }),
-              onPressed: () => ref
-                  .read(syncControllerProvider.notifier)
-                  .syncIfAuthenticated(force: true),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: SpendWiseAnimatedIcon(
+                key: const ValueKey('appbar_settings'),
+                toolTip: 'Profile & Settings',
+                animateIcon: AnimateIcons.settings,
+                iconType: IconType.animatedOnTap,
+                size: 24,
+                color: colorScheme.onSurface,
+                onTap: () => context.push(AppRoutes.settings),
+              ),
             ),
-          IconButton(
-            tooltip: 'Profile & Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push(AppRoutes.settings),
           ),
         ],
       ),
-      body: isWide
-          ? Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: currentIndex,
-                  onDestinationSelected: _onSelectDestination,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final dest in _destinations)
-                      NavigationRailDestination(
-                        icon: Icon(dest.icon),
-                        selectedIcon: Icon(dest.selectedIcon),
-                        label: Text(dest.label),
-                      ),
-                  ],
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(child: navigationShell),
-              ],
-            )
-          : navigationShell,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _handleScrollNotification,
+        child: isWide
+            ? Row(
+                children: [
+                  NavigationRail(
+                    selectedIndex: currentIndex,
+                    onDestinationSelected: _onSelectDestination,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: [
+                      for (final dest in _destinations)
+                        NavigationRailDestination(
+                          icon: Icon(dest.icon),
+                          selectedIcon: Icon(dest.selectedIcon),
+                          label: Text(dest.label),
+                        ),
+                    ],
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: widget.navigationShell),
+                ],
+              )
+            : widget.navigationShell,
+      ),
       bottomNavigationBar: isWide
           ? null
-          : NavigationBar(
-              selectedIndex: currentIndex,
-              onDestinationSelected: _onSelectDestination,
-              destinations: [
-                for (final dest in _destinations)
-                  NavigationDestination(
-                    icon: Icon(dest.icon),
-                    selectedIcon: Icon(dest.selectedIcon),
-                    label: dest.label,
+          : AnimatedSlide(
+              offset: _isBottomBarVisible ? Offset.zero : const Offset(0, 1.35),
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              child: AnimatedOpacity(
+                opacity: _isBottomBarVisible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.8,
+                          ),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.22),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: NavigationBar(
+                          selectedIndex: currentIndex,
+                          onDestinationSelected: _onSelectDestination,
+                          destinations: [
+                            for (final dest in _destinations)
+                              NavigationDestination(
+                                icon: Icon(dest.icon),
+                                selectedIcon: Icon(dest.selectedIcon),
+                                label: dest.label,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-              ],
+                ),
+              ),
             ),
     );
   }
