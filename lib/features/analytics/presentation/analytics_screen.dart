@@ -1,5 +1,6 @@
 import 'package:animated_icon/animated_icon.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,17 +124,38 @@ class AnalyticsScreen extends ConsumerWidget {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
                   children: [
-                    _AnalyticsSummaryRow(report: report),
+                    _AnalyticsSummaryRow(report: report)
+                        .animate()
+                        .fadeIn(duration: 220.ms)
+                        .slideY(
+                          begin: 0.04,
+                          end: 0,
+                          curve: Curves.easeOutCubic,
+                        ),
                     const SizedBox(height: 16),
                     if (report.monthlyBuckets.isNotEmpty) ...[
-                      _IncomeExpenseTrendCard(report: report),
+                      _IncomeExpenseTrendCard(report: report)
+                          .animate(delay: 60.ms)
+                          .fadeIn(duration: 240.ms)
+                          .slideY(
+                            begin: 0.04,
+                            end: 0,
+                            curve: Curves.easeOutCubic,
+                          ),
                       const SizedBox(height: 16),
                     ],
                     if (report.categoryBreakdown.isNotEmpty)
                       _CategoryBreakdownCard(
-                        report: report,
-                        categoryMap: categoryMap,
-                      )
+                            report: report,
+                            categoryMap: categoryMap,
+                          )
+                          .animate(delay: 120.ms)
+                          .fadeIn(duration: 240.ms)
+                          .slideY(
+                            begin: 0.04,
+                            end: 0,
+                            curve: Curves.easeOutCubic,
+                          )
                     else
                       const Card(
                         child: Padding(

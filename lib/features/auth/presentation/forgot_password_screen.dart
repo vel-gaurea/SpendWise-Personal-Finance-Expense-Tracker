@@ -118,17 +118,20 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Enter reset token & new password',
+                        'Enter 6-digit reset code & new password',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _tokenController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
                         decoration: const InputDecoration(
-                          labelText: 'Reset Token',
+                          labelText: '6-Digit Reset Code',
+                          counterText: '',
                         ),
-                        validator: (v) => (v?.trim().length ?? 0) < 16
-                            ? 'Enter the reset token.'
+                        validator: (v) => (v?.trim().length ?? 0) < 6
+                            ? 'Enter the 6-digit reset code.'
                             : null,
                       ),
                       const SizedBox(height: 12),

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/utils/app_validators.dart';
-import '../../../core/widgets/spendwise_logo.dart';
 import 'auth_providers.dart';
 import 'widgets/login_mascot.dart';
 
@@ -24,20 +26,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
 
+  static const List<String> _highlights = [
+    'Track every rupee effortlessly',
+    'Smart monthly budgets',
+    'Clear spending insights',
+  ];
+
   bool _obscurePassword = true;
   bool _isSubmitting = false;
   MascotMood _mood = MascotMood.neutral;
   int _reactionTick = 0;
+  int _shakeTick = 0;
+  int _highlightIndex = 0;
+  Timer? _highlightTimer;
 
   @override
   void initState() {
     super.initState();
     _emailFocus.addListener(_onFocusChange);
     _passwordFocus.addListener(_onFocusChange);
+    _highlightTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (mounted) {
+        setState(() {
+          _highlightIndex = (_highlightIndex + 1) % _highlights.length;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _emailFocus.removeListener(_onFocusChange);
     _passwordFocus.removeListener(_onFocusChange);
     _emailFocus.dispose();
@@ -61,6 +80,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
+      setState(() => _shakeTick++);
       _triggerMood(MascotMood.sad);
       return;
     }
@@ -119,18 +139,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SpendWiseLogo(size: 28),
-                      const SizedBox(width: 8),
-                      Text(
-                        'SpendWise',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                  Center(
+                        child: Text(
+                          'Welcome to SpendWise',
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      )
+                      .animate()
+                      .fadeIn(duration: 260.ms)
+                      .slideY(begin: -0.08, end: 0, curve: Curves.easeOutCubic)
+                      .shimmer(delay: 250.ms, duration: 900.ms),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
                       ),
-                    ],
-                  ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer
+                            .withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 280),
+                        child: Text(
+                          _highlights[_highlightIndex],
+                          key: ValueKey(_highlightIndex),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ).animate(delay: 80.ms).fadeIn(duration: 240.ms),
                   LoginMascot(
                     isLooking: _emailFocus.hasFocus,
                     isHandsUp: _passwordFocus.hasFocus && _obscurePassword,
@@ -157,62 +204,69 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _emailController,
-                    focusNode: _emailFocus,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 18,
-                      ),
-                    ),
-                    onChanged: (_) =>
-                        setState(() => _mood = MascotMood.neutral),
-                    onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                    validator: AppValidators.email,
-                  ),
+                        controller: _emailController,
+                        focusNode: _emailFocus,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 18,
+                          ),
+                        ),
+                        onChanged: (_) =>
+                            setState(() => _mood = MascotMood.neutral),
+                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+                        validator: AppValidators.email,
+                      )
+                      .animate(target: _shakeTick.isOdd ? 1 : 0)
+                      .shakeX(hz: 5, amount: 4, duration: 280.ms),
                   const SizedBox(height: 18),
                   TextFormField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocus,
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 18,
-                      ),
-                      suffixIcon: IconButton(
-                        tooltip: _obscurePassword
-                            ? 'Show password'
-                            : 'Hide password',
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                        controller: _passwordController,
+                        focusNode: _passwordFocus,
+                        obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.password],
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 18,
+                          ),
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword
+                                ? 'Show password'
+                                : 'Hide password',
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () {
+                              setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              );
+                            },
+                          ),
                         ),
-                        onPressed: () {
-                          setState(() => _obscurePassword = !_obscurePassword);
+                        onChanged: (_) =>
+                            setState(() => _mood = MascotMood.neutral),
+                        onFieldSubmitted: (_) =>
+                            _isSubmitting ? null : _submit(),
+                        validator: (value) {
+                          if ((value ?? '').isEmpty) {
+                            return 'Password is required.';
+                          }
+                          return null;
                         },
-                      ),
-                    ),
-                    onChanged: (_) =>
-                        setState(() => _mood = MascotMood.neutral),
-                    onFieldSubmitted: (_) => _isSubmitting ? null : _submit(),
-                    validator: (value) {
-                      if ((value ?? '').isEmpty) {
-                        return 'Password is required.';
-                      }
-                      return null;
-                    },
-                  ),
+                      )
+                      .animate(target: _shakeTick.isOdd ? 1 : 0)
+                      .shakeX(hz: 5, amount: 4, duration: 280.ms),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(

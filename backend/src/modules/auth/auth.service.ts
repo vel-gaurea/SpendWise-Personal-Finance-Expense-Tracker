@@ -2,13 +2,14 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import { IsNull, MoreThan, Repository } from 'typeorm';
 import { PasswordResetTokenEntity } from '../../database/entities/password-reset-token.entity';
 import { RefreshTokenEntity } from '../../database/entities/refresh-token.entity';
@@ -19,6 +20,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
 } from './dto/auth.dto';
+import { MailService } from './mail.service';
 
 export interface AuthResponse {
   user: {
@@ -44,6 +46,7 @@ export class AuthService {
     private readonly resetTokensRepo: Repository<PasswordResetTokenEntity>,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Optional() private readonly mailService?: MailService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -117,21 +120,28 @@ export class AuthService {
     const email = dto.email.trim().toLowerCase();
     const user = await this.usersRepo.findOne({ where: { email } });
     if (user) {
-      await this.createPasswordResetToken(user.id);
+      const rawToken = await this.createPasswordResetToken(user.id);
+      if (this.mailService) {
+        await this.mailService.sendPasswordReset(
+          user.email,
+          rawToken,
+          user.displayName,
+        );
+      }
     }
     return {
       message:
-        'If an account exists for that email, password reset instructions have been sent.',
+        'If an account exists for that email, we have sent a 6-digit password reset code.',
     };
   }
 
   /**
-   * Generates and persists a single-use password reset token (1 hour TTL).
-   * Returns the raw token for delivery via mail/notification transport.
+   * Generates and persists a single-use 6-digit password reset code (15 min TTL).
+   * Returns the raw code for delivery via mail/notification transport.
    */
   async createPasswordResetToken(userId: string): Promise<string> {
-    const rawToken = randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    const rawToken = randomInt(100000, 1000000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
     const entity = this.resetTokensRepo.create({
       userId,
       tokenHash: this.hashToken(rawToken),
@@ -143,7 +153,7 @@ export class AuthService {
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
-    const tokenHash = this.hashToken(dto.token);
+    const tokenHash = this.hashToken(dto.token.trim());
     const record = await this.resetTokensRepo.findOne({
       where: {
         tokenHash,

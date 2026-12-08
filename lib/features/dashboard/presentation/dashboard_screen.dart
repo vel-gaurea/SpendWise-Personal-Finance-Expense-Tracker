@@ -1,3 +1,4 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,38 +62,44 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutCubic,
-                child: _BalanceOverviewCard(
-                  key: ValueKey(selectedPeriod),
-                  summary: summary,
-                  periodLabel: selectedPeriod.label,
-                ),
-              ),
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    child: _BalanceOverviewCard(
+                      key: ValueKey(selectedPeriod),
+                      summary: summary,
+                      periodLabel: selectedPeriod.label,
+                    ),
+                  )
+                  .animate()
+                  .fadeIn(duration: 240.ms)
+                  .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
               const SizedBox(height: 12),
               Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => context.push(
-                        '${AppRoutes.transactionNew}?type=expense',
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => context.push(
+                            '${AppRoutes.transactionNew}?type=expense',
+                          ),
+                          icon: const Icon(Icons.remove_circle_outline),
+                          label: const Text('Expense'),
+                        ),
                       ),
-                      icon: const Icon(Icons.remove_circle_outline),
-                      label: const Text('Expense'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => context.push(
-                        '${AppRoutes.transactionNew}?type=income',
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => context.push(
+                            '${AppRoutes.transactionNew}?type=income',
+                          ),
+                          icon: const Icon(Icons.add_circle_outline),
+                          label: const Text('Income'),
+                        ),
                       ),
-                      icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Income'),
-                    ),
-                  ),
-                ],
-              ),
+                    ],
+                  )
+                  .animate(delay: 50.ms)
+                  .fadeIn(duration: 240.ms)
+                  .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
               if (budgetProgress.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 _SectionHeader(
@@ -102,12 +109,18 @@ class DashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 BudgetProgressCard(
-                  progress: budgetProgress.first,
-                  category: budgetProgress.first.budget.categoryId == null
-                      ? null
-                      : categoryMap[budgetProgress.first.budget.categoryId!],
-                  onTap: () => context.go(AppRoutes.budgets),
-                ),
+                      progress: budgetProgress.first,
+                      category: budgetProgress.first.budget.categoryId == null
+                          ? null
+                          : categoryMap[budgetProgress
+                                .first
+                                .budget
+                                .categoryId!],
+                      onTap: () => context.go(AppRoutes.budgets),
+                    )
+                    .animate(delay: 90.ms)
+                    .fadeIn(duration: 240.ms)
+                    .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
               ],
               const SizedBox(height: 20),
               _SectionHeader(

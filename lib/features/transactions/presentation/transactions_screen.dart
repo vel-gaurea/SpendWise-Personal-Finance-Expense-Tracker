@@ -1,4 +1,5 @@
 import 'package:animated_icon/animated_icon.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -311,11 +312,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   itemBuilder: (context, index) {
                     final tx = transactions[index];
                     return TransactionListTile(
-                      transaction: tx,
-                      category: categoryMap[tx.categoryId],
-                      onTap: () =>
-                          context.push(AppRoutes.transactionEditPath(tx.id)),
-                    );
+                          transaction: tx,
+                          category: categoryMap[tx.categoryId],
+                          onTap: () => context.push(
+                            AppRoutes.transactionEditPath(tx.id),
+                          ),
+                        )
+                        .animate(delay: (index.clamp(0, 6) * 35).ms)
+                        .fadeIn(duration: 200.ms)
+                        .slideX(
+                          begin: 0.03,
+                          end: 0,
+                          curve: Curves.easeOutCubic,
+                        );
                   },
                 );
               },

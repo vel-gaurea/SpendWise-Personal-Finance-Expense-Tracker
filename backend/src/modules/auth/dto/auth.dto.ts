@@ -42,7 +42,8 @@ export class ForgotPasswordDto {
 
 export class ResetPasswordDto {
   @IsString()
-  @MinLength(16)
+  @MinLength(6)
+  @MaxLength(64)
   token!: string;
 
   @IsString()

@@ -113,45 +113,50 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.transactionNew,
         name: 'transactionNew',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final rawType = state.uri.queryParameters['type'];
           final initialType = rawType == 'income'
               ? TransactionType.income
               : rawType == 'expense'
               ? TransactionType.expense
               : null;
-          return TransactionFormScreen(initialType: initialType);
+          return _slideUpPage(
+            state,
+            TransactionFormScreen(initialType: initialType),
+          );
         },
       ),
       GoRoute(
         path: AppRoutes.transactionEdit,
         name: 'transactionEdit',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
-          return TransactionFormScreen(transactionId: id);
+          return _slideUpPage(state, TransactionFormScreen(transactionId: id));
         },
       ),
       GoRoute(
         path: AppRoutes.budgetNew,
         name: 'budgetNew',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const BudgetFormScreen(),
+        pageBuilder: (context, state) =>
+            _slideUpPage(state, const BudgetFormScreen()),
       ),
       GoRoute(
         path: AppRoutes.budgetEdit,
         name: 'budgetEdit',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
-          return BudgetFormScreen(budgetId: id);
+          return _slideUpPage(state, BudgetFormScreen(budgetId: id));
         },
       ),
       GoRoute(
         path: AppRoutes.settings,
         name: 'settings',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) =>
+            _slideUpPage(state, const SettingsScreen()),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -176,3 +181,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+CustomTransitionPage<void> _slideUpPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 240),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.06),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}

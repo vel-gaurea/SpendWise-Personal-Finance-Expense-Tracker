@@ -1,4 +1,5 @@
 import 'package:animated_icon/animated_icon.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,12 +82,19 @@ class BudgetsScreen extends ConsumerWidget {
                         ? null
                         : categoryMap[item.budget.categoryId!];
                     return BudgetProgressCard(
-                      progress: item,
-                      category: category,
-                      onTap: () => context.push(
-                        AppRoutes.budgetEditPath(item.budget.id),
-                      ),
-                    );
+                          progress: item,
+                          category: category,
+                          onTap: () => context.push(
+                            AppRoutes.budgetEditPath(item.budget.id),
+                          ),
+                        )
+                        .animate(delay: (index.clamp(0, 6) * 40).ms)
+                        .fadeIn(duration: 220.ms)
+                        .slideY(
+                          begin: 0.05,
+                          end: 0,
+                          curve: Curves.easeOutCubic,
+                        );
                   },
                 );
               },

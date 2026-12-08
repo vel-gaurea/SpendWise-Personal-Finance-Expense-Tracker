@@ -44,6 +44,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   rive: ^0.14.11
   animated_icon: ^1.0.0
+  flutter_animate: ^4.5.2
 
 dev_dependencies:
   flutter_test:

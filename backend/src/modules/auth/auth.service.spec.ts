@@ -7,9 +7,11 @@ import { PasswordResetTokenEntity } from '../../database/entities/password-reset
 import { RefreshTokenEntity } from '../../database/entities/refresh-token.entity';
 import { UserEntity } from '../../database/entities/user.entity';
 import { AuthService } from './auth.service';
+import { MailService } from './mail.service';
 
 describe('AuthService', () => {
   let service: AuthService;
+  let mailService: { sendPasswordReset: jest.Mock };
   let users: UserEntity[];
   let refreshTokens: RefreshTokenEntity[];
   let resetTokens: PasswordResetTokenEntity[];
@@ -122,12 +124,17 @@ describe('AuthService', () => {
       get: jest.fn((_k: string, def: string) => def),
     } as unknown as ConfigService;
 
+    mailService = {
+      sendPasswordReset: jest.fn(async () => undefined),
+    };
+
     service = new AuthService(
       usersRepo,
       refreshRepo,
       resetRepo,
       jwtService,
       configService,
+      mailService as unknown as MailService,
     );
   });
 
@@ -200,5 +207,24 @@ describe('AuthService', () => {
       password: 'NewPassword2!',
     });
     expect(loggedIn.user.email).toBe('carol@example.com');
+  });
+
+  it('sends password reset email when forgotPassword matches an account', async () => {
+    await service.register({
+      email: 'dave@example.com',
+      displayName: 'Dave',
+      password: 'Password123!',
+    });
+
+    await service.forgotPassword({ email: 'dave@example.com' });
+    expect(mailService.sendPasswordReset).toHaveBeenCalledTimes(1);
+    expect(mailService.sendPasswordReset).toHaveBeenCalledWith(
+      'dave@example.com',
+      expect.stringMatching(/^\d{6}$/),
+      'Dave',
+    );
+
+    await service.forgotPassword({ email: 'unknown@example.com' });
+    expect(mailService.sendPasswordReset).toHaveBeenCalledTimes(1);
   });
 });
